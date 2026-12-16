@@ -17,9 +17,11 @@ namespace AssetManager.Application
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
 
+        // Filled by the constructor. Program.Main passes the scoped AssetRepository.
         private readonly IAssetRepository _repository;
         private readonly string _changedBy;
 
+        // DI calls this from the AssetService registration in Program.Main.
         public AssetService(IAssetRepository repository, string changedBy)
         {
             _repository = repository;
@@ -33,6 +35,7 @@ namespace AssetManager.Application
                 page = 1;
             }
 
+            // Page size stays between 10 and 15. Filters are applied in SQL.
             if (pageSize < 10 || pageSize > 15)
             {
                 pageSize = 10;
@@ -123,6 +126,7 @@ namespace AssetManager.Application
 
             DateTime now = DateTime.UtcNow;
             Asset asset = BuildAsset(request, 0, now, now);
+            // CREATED audit stores the whole asset, not a field diff.
             string changesJson = JsonSerializer.Serialize(BuildSnapshot(asset), JsonOptions);
             AssetSaveOutcome outcome = await _repository.CreateAsync(asset, _changedBy, changesJson);
             return FromOutcome(outcome);
@@ -143,6 +147,7 @@ namespace AssetManager.Application
             }
 
             Asset updated = BuildAsset(request, id, current.CreatedAt, DateTime.UtcNow);
+            // UPDATED audit stores only fields that changed. No row when nothing changed.
             List<FieldChangeDto> changes = FindChanges(current, updated);
             if (changes.Count == 0)
             {
@@ -235,6 +240,7 @@ namespace AssetManager.Application
             {
                 AddError(errors, "assetCode", "Asset code is required.");
             }
+            // Code must be AST- and four digits. InActive is an allowed status.
             else if (!AssetCodePattern.IsMatch(assetCode))
             {
                 AddError(errors, "assetCode", "Asset code must look like AST-1001.");

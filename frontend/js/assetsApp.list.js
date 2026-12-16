@@ -1,6 +1,7 @@
 "use strict";
 
 (function (assetsApp, undefined) {
+    // Attached as assetsApp.list. assetsApp.init calls list.init, then list.load.
     (function (list, undefined) {
         list.currentItems = [];
         list.requestId = 0;
@@ -23,7 +24,7 @@
             document.getElementById("nextPage").addEventListener("click", list.onNext);
             document.getElementById("assetTableBody").addEventListener("click", list.onTableClick);
             document.getElementById("addAssetButton").addEventListener("click", function () {
-                assetsApp.editor.open(null);
+                assetsApp.form.open(null);
             });
         };
 
@@ -67,7 +68,7 @@
             if (historyButton) {
                 var historyAsset = list.find(parseInt(historyButton.getAttribute("data-history-id"), 10));
                 if (historyAsset) {
-                    assetsApp.editor.showHistory(historyAsset);
+                    assetsApp.form.showHistory(historyAsset);
                 }
                 return;
             }
@@ -76,7 +77,7 @@
             if (editButton) {
                 var editAsset = list.find(parseInt(editButton.getAttribute("data-edit-id"), 10));
                 if (editAsset) {
-                    assetsApp.editor.open(editAsset);
+                    assetsApp.form.open(editAsset);
                 }
             }
         };
@@ -95,7 +96,8 @@
             var requestId = ++list.requestId;
 
             try {
-                var data = await assetsApp.api.getAssets(list.state);
+                // assetsApp.api.getAll is the call into AssetsController.Get.
+                var data = await assetsApp.api.getAll(list.state);
                 if (requestId !== list.requestId) {
                     return;
                 }

@@ -22,6 +22,7 @@ BEGIN
         CONSTRAINT UQ_Assets_AssetCode UNIQUE (AssetCode),
         CONSTRAINT CK_Assets_Category CHECK (Category IN (N'Display', N'Network', N'Compute', N'Sensor')),
         CONSTRAINT CK_Assets_Location CHECK (Location IN (N'Toronto', N'Vancouver', N'Montreal', N'Calgary')),
+        -- InActive is the stored spelling.
         CONSTRAINT CK_Assets_Status CHECK (Status IN (N'Active', N'Maintenance', N'InActive'))
     );
 
@@ -97,6 +98,7 @@ BEGIN
         a.CreatedAt
     FROM dbo.Assets AS a;
 
+    -- Demo row: open History on AST-1001 to show CREATED, then this status change.
     UPDATE dbo.Assets
     SET Status = N'Maintenance',
         UpdatedAt = '2026-12-01T17:00:00'

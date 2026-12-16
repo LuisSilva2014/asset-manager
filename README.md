@@ -36,25 +36,40 @@ Server=(localdb)\MSSQLLocalDB;Database=AssetManager;Trusted_Connection=True;Trus
 
 Audit entries are stored as `demo.user`. Change `Audit:ChangedBy` in the same file if you want a different name.
 
-## Run the backend
+## Run it from Visual Studio
 
-The API also serves the page.
+The page and the API are one app. **AssetManager.Api** is the project you start. Visual Studio hosts it, then the browser opens the site root, and that root is `frontend/index.html`.
 
-From Visual Studio, open `AssetManager.sln`, set **AssetManager.Api** as the startup project, and press F5.
+1. Open `AssetManager.sln`.
+2. Right-click **AssetManager.Api** and choose **Set as Startup Project**.
+3. Press F5.
 
-From a terminal, in the repository root:
+F5 reads `backend/AssetManager.Api/Properties/launchSettings.json`. The `http` profile starts the project at http://localhost:5169 and opens the browser at that address. The same process starts from a terminal with `dotnet run --project backend/AssetManager.Api`; you then open http://localhost:5169 yourself.
 
-```text
-dotnet run --project backend/AssetManager.Api
-```
+`Program.Main` in `backend/AssetManager.Api/Program.cs` is what makes the asset page the first page of that site:
 
-Open http://localhost:5169
+- The API content folder is `backend/AssetManager.Api`.
+- The code steps up two folders, from that folder to the repository `frontend` folder.
+- `UseDefaultFiles` answers a request for `/` with `index.html` from that folder. That is why http://localhost:5169/ is the asset register, and why the page is the main screen of the running app.
+- `UseStaticFiles` serves the rest of `frontend` on the same site: `/css/site.css`, `/js/assetsApp.js`, and the other scripts.
+- `MapControllers` answers `/assets` on that same address. The page calls those paths, so the table is filled by the API that just served the page.
 
-Swagger is available in Development at http://localhost:5169/swagger
+Open the site from the address Visual Studio launches. Double-clicking `frontend/index.html` loads the file from disk and skips this host, so the page cannot reach `/assets`.
 
-## Run the frontend
+Swagger, for calling the API on its own, is at http://localhost:5169/swagger.
 
-No separate frontend step. The page is served by the API from the `frontend` folder.
+## How the page calls the API
+
+Every call is in `frontend/js/assetsApp.api.js`. The other scripts do not call `fetch` themselves.
+
+| JavaScript | Request |
+| --- | --- |
+| `assetsApp.api.getAll(query)` | `GET /assets` |
+| `assetsApp.api.post(asset)` | `POST /assets` |
+| `assetsApp.api.update(id, asset)` | `PUT /assets/{id}` |
+| `assetsApp.api.getAudit(id)` | `GET /assets/{id}/audit` |
+
+`assetsApp.list` loads the table with `getAll`. `assetsApp.form` saves with `post` or `update`, and opens history with `getAudit`.
 
 ## Check that it works
 

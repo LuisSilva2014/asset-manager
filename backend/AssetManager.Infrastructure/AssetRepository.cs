@@ -19,6 +19,7 @@ WHERE (@Category IS NULL OR Category = @Category)
 
         private readonly string _connectionString;
 
+        // Called from the IAssetRepository factory in Program.Main. The string is the LocalDB connection.
         public AssetRepository(string connectionString)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
@@ -45,6 +46,7 @@ WHERE (@Category IS NULL OR Category = @Category)
             {
                 await connection.OpenAsync();
 
+                // Count and page use the same filters, ordered by asset code.
                 int totalCount = await connection.ExecuteScalarAsync<int>(
                     "SELECT COUNT(1) FROM Assets " + FilterClause,
                     parameters);
@@ -82,6 +84,7 @@ WHERE (@Category IS NULL OR Category = @Category)
             using (SqlConnection connection = CreateConnection())
             {
                 await connection.OpenAsync();
+                // Asset insert and CREATED audit commit together.
                 using (SqlTransaction transaction = connection.BeginTransaction())
                 {
                     try
@@ -123,6 +126,7 @@ WHERE (@Category IS NULL OR Category = @Category)
             using (SqlConnection connection = CreateConnection())
             {
                 await connection.OpenAsync();
+                // Asset update and UPDATED audit commit together.
                 using (SqlTransaction transaction = connection.BeginTransaction())
                 {
                     try
@@ -178,7 +182,7 @@ WHERE (@Category IS NULL OR Category = @Category)
                     @"SELECT Id, AssetId, Action, ChangedBy, Changes, CreatedAt
                       FROM AuditLog
                       WHERE AssetId = @AssetId
-                      ORDER BY CreatedAt, Id",
+                      ORDER BY CreatedAt, Id", // oldest first, for the History dialog
                     new { AssetId = assetId });
 
                 return rows.ToList();
@@ -214,6 +218,7 @@ WHERE (@Category IS NULL OR Category = @Category)
                 transaction);
         }
 
+        // Unique index backup when two saves race. These numbers become HTTP 409.
         private static bool IsDuplicateKey(SqlException exception)
         {
             return exception.Number == 2627 || exception.Number == 2601;
@@ -226,6 +231,7 @@ WHERE (@Category IS NULL OR Category = @Category)
                 return null;
             }
 
+            // A search for % or _ stays literal.
             string escaped = search.Trim()
                 .Replace("[", "[[]")
                 .Replace("%", "[%]")

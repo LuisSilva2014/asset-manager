@@ -91,7 +91,7 @@
         </div>
     </main>
 
-    <div class="modal fade" id="assetModal" tabindex="-1" aria-labelledby="assetModalTitle" aria-hidden="true">
+    <div class="modal fade" id="assetModal" aria-labelledby="assetModalTitle" aria-hidden="true" data-bs-focus="false">
         <div class="modal-dialog">
             <form class="modal-content" id="assetForm" novalidate>
                 <div class="modal-header">
@@ -101,12 +101,12 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label" for="assetCode">Asset code</label>
-                        <input class="form-control" id="assetCode" maxlength="8" autocomplete="off">
+                        <input class="form-control" id="assetCode" type="text" maxlength="8" autocomplete="off">
                         <div class="invalid-feedback" id="assetCodeError"></div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="name">Name</label>
-                        <input class="form-control" id="name" maxlength="100" autocomplete="off">
+                        <input class="form-control" id="name" type="text" maxlength="100" autocomplete="off">
                         <div class="invalid-feedback" id="nameError"></div>
                     </div>
                     <div class="mb-3">
@@ -150,7 +150,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="auditModal" tabindex="-1" aria-labelledby="auditModalTitle" aria-hidden="true">
+    <div class="modal fade" id="auditModal" aria-labelledby="auditModalTitle" aria-hidden="true" data-bs-focus="false">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -166,10 +166,11 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Order is the wiring: assetsApp, then api, list, and form attach to it. -->
     <script src="js/assetsApp.js"></script>
     <script src="js/assetsApp.api.js"></script>
     <script src="js/assetsApp.list.js"></script>
-    <script src="js/assetsApp.editor.js"></script>
+    <script src="js/assetsApp.form.js"></script>
     <script>
         assetsApp.init();
     </script>

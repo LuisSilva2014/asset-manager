@@ -16,6 +16,7 @@
         return parts.join("&");
     }
 
+    // Relative paths. The host that served index.html also answers /assets.
     async function send(url, options) {
         var response = await fetch(url, options);
         var text = await response.text();
@@ -46,8 +47,9 @@
         return body;
     }
 
+    // Attached as assetsApp.api. list.load and form.showHistory call these.
     (function (api, undefined) {
-        api.getAssets = async function (query) {
+        api.getAll = async function (query) {
             var url = "/assets?" + toQueryString(query);
 
             /*
@@ -65,7 +67,7 @@
             return send(url, { method: "GET" });
         };
 
-        api.createAsset = async function (asset) {
+        api.post = async function (asset) {
             /*
             $.ajax({
                 url: "/assets",
@@ -87,7 +89,7 @@
             });
         };
 
-        api.updateAsset = async function (id, asset) {
+        api.update = async function (id, asset) {
             var url = "/assets/" + id;
 
             /*

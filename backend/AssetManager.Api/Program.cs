@@ -22,6 +22,7 @@ namespace AssetManager.Api
             string connectionString = builder.Configuration.GetConnectionString("AssetManager");
             string changedBy = builder.Configuration["Audit:ChangedBy"];
 
+            // DI registration. AssetsController receives AssetService. AssetService receives the repository.
             builder.Services.AddScoped<IAssetRepository>(provider => new AssetRepository(connectionString));
             builder.Services.AddScoped<AssetService>(provider => new AssetService(
                 provider.GetRequiredService<IAssetRepository>(),
@@ -35,13 +36,16 @@ namespace AssetManager.Api
                 app.UseSwaggerUI();
             }
 
+            // Content root is backend/AssetManager.Api. Two folders up is frontend/.
             string frontendPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "frontend"));
             PhysicalFileProvider frontendFiles = new PhysicalFileProvider(frontendPath);
 
+            // http://localhost:5169/ serves frontend/index.html.
             app.UseDefaultFiles(new DefaultFilesOptions
             {
                 FileProvider = frontendFiles
             });
+            // Same host serves /css and /js. The page then calls /assets here.
             app.UseStaticFiles(new StaticFileOptions
             {
                 FileProvider = frontendFiles

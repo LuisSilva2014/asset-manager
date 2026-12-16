@@ -39,9 +39,10 @@
         document.getElementById("alertHost").textContent = "";
     };
 
+    // index.html calls this last. list and form are already on assetsApp.
     assetsApp.init = function () {
         assetsApp.list.init();
-        assetsApp.editor.init();
+        assetsApp.form.init();
         assetsApp.list.load();
     };
 })(window.assetsApp = window.assetsApp || {});

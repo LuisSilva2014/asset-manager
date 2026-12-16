@@ -4,6 +4,7 @@ using AssetManager.Domain;
 
 namespace AssetManager.Application
 {
+    // The only interface. AssetService depends on this. Dapper stays in Infrastructure.
     public interface IAssetRepository
     {
         Task<AssetPage> GetPageAsync(AssetListCriteria criteria);

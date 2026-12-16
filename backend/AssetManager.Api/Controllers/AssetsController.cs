@@ -10,13 +10,16 @@ namespace AssetManager.Api.Controllers
     [Route("assets")]
     public class AssetsController : ControllerBase
     {
+        // Used by Get, GetById, GetAudit, Create, and Update below.
         private readonly AssetService _assets;
 
+        // DI calls this. The AssetService instance is the one registered in Program.Main.
         public AssetsController(AssetService assets)
         {
             _assets = assets;
         }
 
+        // Table load. assetsApp.api.getAll calls this.
         [HttpGet]
         public async Task<IActionResult> Get(int page = 1, int pageSize = 10, string category = null, string location = null, string status = null, string search = null)
         {
@@ -36,6 +39,7 @@ namespace AssetManager.Api.Controllers
             return Ok(asset);
         }
 
+        // History button. assetsApp.api.getAudit calls this.
         [HttpGet("{id:int}/audit")]
         public async Task<IActionResult> GetAudit(int id)
         {
@@ -48,6 +52,7 @@ namespace AssetManager.Api.Controllers
             return Ok(entries);
         }
 
+        // Add asset. assetsApp.api.post calls this.
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AssetWriteRequest request)
         {
@@ -55,6 +60,7 @@ namespace AssetManager.Api.Controllers
             return ToSaveActionResult(result, true);
         }
 
+        // Edit asset. assetsApp.api.update calls this.
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AssetWriteRequest request)
         {
@@ -62,6 +68,7 @@ namespace AssetManager.Api.Controllers
             return ToSaveActionResult(result, false);
         }
 
+        // 400 invalid fields, 404 missing, 409 duplicate code, 201 on create.
         private IActionResult ToSaveActionResult(AssetSaveResult result, bool created)
         {
             if (result.Errors != null && result.Errors.Count > 0)
