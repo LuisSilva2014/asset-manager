@@ -1,0 +1,12 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.page-shell {
+    max-width: 1140px;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}

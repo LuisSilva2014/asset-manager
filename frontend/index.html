@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asset Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+</head>
+<body>
+    <header class="bg-white border-bottom mb-4">
+        <div class="container page-shell py-3">
+            <h1 class="h3 mb-1">Asset Manager</h1>
+            <p class="text-muted mb-0">Equipment list with filters, paging, and a change history.</p>
+        </div>
+    </header>
+
+    <main class="container page-shell pb-5">
+        <div id="alertHost"></div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="categoryFilter">Category</label>
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All categories</option>
+                            <option>Display</option>
+                            <option>Network</option>
+                            <option>Compute</option>
+                            <option>Sensor</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="locationFilter">Location</label>
+                        <select class="form-select" id="locationFilter">
+                            <option value="">All locations</option>
+                            <option>Toronto</option>
+                            <option>Vancouver</option>
+                            <option>Montreal</option>
+                            <option>Calgary</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2">
+                        <label class="form-label" for="statusFilter">Status</label>
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All statuses</option>
+                            <option>Active</option>
+                            <option>Maintenance</option>
+                            <option>InActive</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="form-label" for="searchInput">Search</label>
+                        <input class="form-control" id="searchInput" type="search" placeholder="Name or asset code">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center my-3">
+            <h2 class="h5 mb-0">Assets</h2>
+            <button class="btn btn-primary" id="addAssetButton" type="button">Add asset</button>
+        </div>
+
+        <div class="table-responsive bg-white border rounded">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="assetTableBody">
+                    <tr>
+                        <td class="text-center text-muted" colspan="7">Loading assets...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <button class="btn btn-outline-secondary" id="prevPage" type="button">Previous</button>
+            <span id="pageLabel">Page 1</span>
+            <button class="btn btn-outline-secondary" id="nextPage" type="button">Next</button>
+        </div>
+    </main>
+
+    <div class="modal fade" id="assetModal" tabindex="-1" aria-labelledby="assetModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="assetForm" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="assetModalTitle">Add asset</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="assetCode">Asset code</label>
+                        <input class="form-control" id="assetCode" maxlength="8" autocomplete="off">
+                        <div class="invalid-feedback" id="assetCodeError"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control" id="name" maxlength="100" autocomplete="off">
+                        <div class="invalid-feedback" id="nameError"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select" id="category">
+                            <option value="">Select</option>
+                            <option>Display</option>
+                            <option>Network</option>
+                            <option>Compute</option>
+                            <option>Sensor</option>
+                        </select>
+                        <div class="invalid-feedback" id="categoryError"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="location">Location</label>
+                        <select class="form-select" id="location">
+                            <option value="">Select</option>
+                            <option>Toronto</option>
+                            <option>Vancouver</option>
+                            <option>Montreal</option>
+                            <option>Calgary</option>
+                        </select>
+                        <div class="invalid-feedback" id="locationError"></div>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label" for="status">Status</label>
+                        <select class="form-select" id="status">
+                            <option value="">Select</option>
+                            <option>Active</option>
+                            <option>Maintenance</option>
+                            <option>InActive</option>
+                        </select>
+                        <div class="invalid-feedback" id="statusError"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" id="saveAssetButton" type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="auditModal" tabindex="-1" aria-labelledby="auditModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="auditModalTitle">History</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="auditBody"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/assetsApp.js"></script>
+    <script src="js/assetsApp.api.js"></script>
+    <script src="js/assetsApp.list.js"></script>
+    <script src="js/assetsApp.editor.js"></script>
+    <script>
+        assetsApp.init();
+    </script>
+</body>
+</html>
