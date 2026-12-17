@@ -10,3 +10,7 @@ body {
 .table th {
     vertical-align: middle;
 }
+
+.page-size {
+    width: 5rem;
+}

@@ -31,7 +31,8 @@ WHERE (@Category IS NULL OR Category = @Category)
         }
 
         public async Task<AssetPage> GetPageAsync(AssetListCriteria criteria)
-        {
+        { 
+            //HERE_LUIS
             object parameters = new
             {
                 Category = criteria.Category,

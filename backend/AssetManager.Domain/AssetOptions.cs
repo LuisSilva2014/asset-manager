@@ -6,6 +6,7 @@ namespace AssetManager.Domain
 
         public static readonly string[] Locations = { "Toronto", "Vancouver", "Montreal", "Calgary" };
 
+        // AssetStatus.cs has this same list as a commented enum.
         public static readonly string[] Statuses = { "Active", "Maintenance", "InActive" };
 
         public static bool Contains(string[] allowed, string value)

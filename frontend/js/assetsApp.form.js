@@ -23,7 +23,13 @@
             document.getElementById("assetForm").addEventListener("submit", form.onSubmit);
             document.getElementById("assetForm").addEventListener("input", form.onFieldInput);
             document.getElementById("assetModal").addEventListener("shown.bs.modal", function () {
-                document.getElementById("assetCode").focus();
+                var code = document.getElementById("assetCode");
+                if (code.disabled) {
+                    document.getElementById("name").focus();
+                    return;
+                }
+
+                code.focus();
             });
         };
 
@@ -35,7 +41,10 @@
             form.assetId = asset ? asset.id : null;
             form.clearErrors();
             document.getElementById("assetModalTitle").textContent = asset ? "Edit asset" : "Add asset";
-            document.getElementById("assetCode").value = asset ? asset.assetCode : "";
+            var code = document.getElementById("assetCode");
+            code.value = asset ? asset.assetCode : "";
+            // The code is the unique id. On edit it stays visible and disabled.
+            code.disabled = !!asset;
             document.getElementById("name").value = asset ? asset.name : "";
             document.getElementById("category").value = asset ? asset.category : "";
             document.getElementById("location").value = asset ? asset.location : "";
@@ -61,15 +70,19 @@
         };
 
         form.onSubmit = async function (event) {
+            // HERE_LUIS
+            console.log("form.onSubmit");
             event.preventDefault();
             if (form.saving) {
                 return;
             }
-
+            debugger;
             var asset = form.readForm();
+            console.log("form.onSubmit asset", asset);
             var errors = form.validate(asset);
             form.showErrors(errors);
             if (Object.keys(errors).length > 0) {
+                // debugger; // Local validation failed. Inspect errors before the API is called.
                 return;
             }
 
@@ -79,20 +92,24 @@
             try {
                 if (form.assetId) {
                     await assetsApp.api.update(form.assetId, asset);
+                    // debugger; // Update returned. Inspect the asset and any status the API sent back.
                     assetsApp.notify("Asset updated.", "success");
                 } else {
-                    await assetsApp.api.post(asset);
+                    await assetsApp.api.post(asset); // HERE_LUIS
+                    // debugger; //Captuere whether was okey or was a valdiation error or differete response code from the API
                     assetsApp.notify("Asset created.", "success");
                     form.showCreated(asset.assetCode);
                 }
-
+                debugger;
                 form.hide();
                 assetsApp.list.load();
             } catch (error) {
+                debugger;
+
                 if (error.body && error.body.errors) {
                     form.showErrors(error.body.errors);
                 }
-
+                // debugger; // Save failed. Inspect error.status and error.body for the API response.
                 assetsApp.notify(error.message || "Save failed.", "danger");
             } finally {
                 form.saving = false;
@@ -127,8 +144,8 @@
 
             if (!asset.assetCode) {
                 errors.assetCode = ["Asset code is required."];
-            } else if (!/^AST-\d{4}$/.test(asset.assetCode)) {
-                errors.assetCode = ["Asset code must look like AST-1001."];
+            } else if (!form.assetCodeOk(asset.assetCode)) {
+                errors.assetCode = [form.assetCodeMessage()];
             }
 
             if (!asset.name) {
@@ -152,6 +169,22 @@
             return errors;
         };
 
+        form.assetCodeOk = function (code) {
+            if (assetsApp.FORCE_4_DIGITS) {
+                return /^AST-\d{4}$/.test(code);
+            }
+
+            return /^AST-\d+$/.test(code);
+        };
+
+        form.assetCodeMessage = function () {
+            if (assetsApp.FORCE_4_DIGITS) {
+                return "Asset code must look like AST-1001.";
+            }
+
+            return "Asset code must start with AST- followed by digits.";
+        };
+
         form.clearErrors = function () {
             for (var index = 0; index < fields.length; index++) {
                 var input = document.getElementById(fields[index]);
@@ -161,7 +194,7 @@
             }
         };
 
-        form.showErrors = function (errors) {
+    form.showErrors = function (errors) {
             form.clearErrors();
             if (!errors) {
                 return;
@@ -188,6 +221,8 @@
         form.showHistory = async function (asset) {
             try {
                 var entries = await assetsApp.api.getAudit(asset.id);
+                console.log("form.showHistory", asset.assetCode);
+                // debugger; // History rows are in entries. Inspect the CREATED and UPDATED JSON.
                 form.renderHistory(asset, entries || []);
                 form.modal("auditModal").show();
             } catch (error) {

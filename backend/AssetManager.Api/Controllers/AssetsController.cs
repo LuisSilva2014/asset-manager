@@ -11,19 +11,22 @@ namespace AssetManager.Api.Controllers
     public class AssetsController : ControllerBase
     {
         // Used by Get, GetById, GetAudit, Create, and Update below.
-        private readonly AssetService _assets;
+        private readonly AssetService _assets; // IAssetService for now. The only interface is IAssetRepository, because that's the abstraction the service needs.
 
         // DI calls this. The AssetService instance is the one registered in Program.Main.
         public AssetsController(AssetService assets)
         {
-            _assets = assets;
+            _assets = assets; // DI, So we can depend on abstration rather then concrete class
+
         }
 
         // Table load. assetsApp.api.getAll calls this.
+        // Sample: GET /assets?page=1&pageSize=10&location=Toronto&search=warehouse
+        // category, location, status, and search are applied in SQL with this page.
         [HttpGet]
         public async Task<IActionResult> Get(int page = 1, int pageSize = 10, string category = null, string location = null, string status = null, string search = null)
         {
-            PagedAssetsResponse response = await _assets.GetPageAsync(page, pageSize, category, location, status, search);
+            PagedAssetsResponse response = await _assets.GetPageAsync(page, pageSize, category, location, status, search); // HERE_LUIS
             return Ok(response);
         }
 

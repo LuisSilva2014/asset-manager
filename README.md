@@ -56,7 +56,20 @@ F5 reads `backend/AssetManager.Api/Properties/launchSettings.json`. The `http` p
 
 Open the site from the address Visual Studio launches. Double-clicking `frontend/index.html` loads the file from disk and skips this host, so the page cannot reach `/assets`.
 
-Swagger, for calling the API on its own, is at http://localhost:5169/swagger.
+## Swagger UI in Development
+
+Swagger UI is on only when the API runs as Development. Both profiles in `backend/AssetManager.Api/Properties/launchSettings.json` set `ASPNETCORE_ENVIRONMENT` to `Development`. `Program.Main` then calls `UseSwagger` and `UseSwaggerUI`.
+
+- **http** opens the asset page at http://localhost:5169
+- **swagger** opens http://localhost:5169/swagger
+
+In Visual Studio, pick the profile next to the start button. From a terminal, `dotnet run --project backend/AssetManager.Api --launch-profile http` opens the page. Use `--launch-profile swagger` for Swagger UI.
+
+With the app running, open http://localhost:5169/swagger
+
+The same document as JSON is at http://localhost:5169/swagger/v1/swagger.json
+
+`backend/AssetManager.Api/AssetManager.http` is the other way to call the API. Open that file in Visual Studio and use **Send Request** above a line. Those requests work from the editor and do not need the Swagger page.
 
 ## How the page calls the API
 
@@ -71,9 +84,21 @@ Every call is in `frontend/js/assetsApp.api.js`. The other scripts do not call `
 
 `assetsApp.list` loads the table with `getAll`. `assetsApp.form` saves with `post` or `update`, and opens history with `getAudit`.
 
+## Tests
+
+`AssetManager.Tests` uses xUnit and Moq against `AssetService`. These tests do not need the database.
+
+From the repository root, run:
+
+```text
+dotnet test backend/AssetManager.Tests
+```
+
+In Visual Studio, open **Test Explorer** and run the tests in that project.
+
 ## Check that it works
 
-1. The table loads with sample assets. Previous is disabled on page 1. Next moves to page 2.
+1. The table loads with sample assets. Page size starts at 10. Choosing 15 reloads the first page with 15 rows. Previous is disabled on page 1. Next moves to the next page.
 2. Choose a category, location, or status. The list returns to page 1 and shows only matching rows. The search box matches a name or an asset code.
 3. Add an asset. The code must look like `AST-1099`. A duplicate code is rejected. Required fields show an error.
 4. Edit an asset and change the status.

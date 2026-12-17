@@ -8,7 +8,7 @@
         list.searchTimer = null;
         list.state = {
             page: 1,
-            pageSize: assetsApp.pageSize,
+            pageSize: assetsApp.PAGE_SIZE,
             category: "",
             location: "",
             status: "",
@@ -20,6 +20,7 @@
             document.getElementById("locationFilter").addEventListener("change", list.onFilterChange);
             document.getElementById("statusFilter").addEventListener("change", list.onFilterChange);
             document.getElementById("searchInput").addEventListener("input", list.onSearchInput);
+            document.getElementById("pageSize").addEventListener("change", list.onPageSizeChange);
             document.getElementById("prevPage").addEventListener("click", list.onPrevious);
             document.getElementById("nextPage").addEventListener("click", list.onNext);
             document.getElementById("assetTableBody").addEventListener("click", list.onTableClick);
@@ -43,6 +44,13 @@
                 list.state.page = 1;
                 list.load();
             }, 300);
+        };
+
+        list.onPageSizeChange = function () {
+            var size = parseInt(document.getElementById("pageSize").value, 10);
+            list.state.pageSize = size === 15 ? 15 : 10;
+            list.state.page = 1;
+            list.load();
         };
 
         list.onPrevious = function () {
@@ -108,6 +116,7 @@
                     return;
                 }
 
+                // debugger; // The list request failed. Inspect error.status and error.message.
                 assetsApp.notify(error.message || "Could not load assets.", "danger");
             }
         };
@@ -146,6 +155,11 @@
 
             if (data && data.page) {
                 list.state.page = data.page;
+            }
+
+            if (data && (data.pageSize === 10 || data.pageSize === 15)) {
+                list.state.pageSize = data.pageSize;
+                document.getElementById("pageSize").value = String(data.pageSize);
             }
         };
 

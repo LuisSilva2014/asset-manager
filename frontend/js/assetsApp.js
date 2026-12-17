@@ -1,7 +1,10 @@
 "use strict";
 
 (function (assetsApp, undefined) {
-    assetsApp.pageSize = 10;
+    assetsApp.PAGE_SIZE = 10;
+
+    // False: AST- plus digits. True: AST- and exactly four digits, as in AST-1001.
+    assetsApp.FORCE_4_DIGITS = false;
 
     assetsApp.formatWhen = function (value) {
         if (!value) {
@@ -41,8 +44,10 @@
 
     // index.html calls this last. list and form are already on assetsApp.
     assetsApp.init = function () {
+        console.log("assetsApp.init");
         assetsApp.list.init();
         assetsApp.form.init();
-        assetsApp.list.load();
-    };
+        // debugger; // Page is wired. Step into list.load for the first GET /assets.
+        assetsApp.list.load(); // HERE_LUIS Intial pull of records from the API
+    }; // HERE_LUIS
 })(window.assetsApp = window.assetsApp || {});

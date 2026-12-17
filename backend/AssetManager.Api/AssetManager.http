@@ -1,0 +1,19 @@
+@host = http://localhost:5169
+
+### Page with location and search. Both filters run in SQL with the page.
+GET {{host}}/assets?page=1&pageSize=10&location=Toronto&search=warehouse
+
+### Seeded row that matches "warehouse" is in Vancouver.
+GET {{host}}/assets?page=1&pageSize=10&location=Vancouver&search=warehouse
+
+### Location only.
+GET {{host}}/assets?page=1&pageSize=10&location=Toronto
+
+### Category, status, and search together.
+GET {{host}}/assets?page=1&pageSize=10&category=Sensor&location=Toronto&status=Active&search=sensor
+
+### One asset.
+GET {{host}}/assets/1
+
+### Audit history for AST-1001.
+GET {{host}}/assets/1/audit

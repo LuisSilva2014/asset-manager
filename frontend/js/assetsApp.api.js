@@ -41,6 +41,7 @@
             var requestError = new Error(message);
             requestError.status = response.status;
             requestError.body = body;
+            // debugger; // API returned an error. Inspect response.status and body.
             throw requestError;
         }
 
@@ -64,7 +65,12 @@
             });
             */
 
-            return send(url, { method: "GET" });
+            var data = await send(url, { method: "GET" });
+            var preview = data && data.items ? data.items.slice(0, 5) : [];
+            console.log("api.getAll", url, data);
+            console.table(preview);
+            // debugger; // List response. data.items is the page. preview is the first 5 rows.
+            return data;
         };
 
         api.post = async function (asset) {
@@ -82,11 +88,13 @@
             });
             */
 
-            return send("/assets", {
+            var data = await send("/assets", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(asset)
             });
+            console.log("api.post", data);
+            return data;
         };
 
         api.update = async function (id, asset) {
@@ -106,11 +114,13 @@
             });
             */
 
-            return send(url, {
+            var data = await send(url, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(asset)
             });
+            console.log("api.update", id, data);
+            return data;
         };
 
         api.getAudit = async function (id) {
@@ -128,7 +138,10 @@
             });
             */
 
-            return send(url, { method: "GET" });
+            var data = await send(url, { method: "GET" });
+            console.log("api.getAudit", url);
+            console.table(data || []);
+            return data;
         };
     })(assetsApp.api = assetsApp.api || {});
 })(window.assetsApp = window.assetsApp || {});

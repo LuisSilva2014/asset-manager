@@ -10,7 +10,11 @@ namespace AssetManager.Application
 {
     public class AssetService
     {
-        private static readonly Regex AssetCodePattern = new Regex("^AST-\\d{4}$");
+        // False: AST- plus digits. True: AST- and exactly four digits, as in AST-1001.
+        private static readonly bool FORCE_4_DIGITS = false;
+
+        private static readonly Regex ASSET_CODE_EXACT = new Regex("^AST-\\d{4}$");
+        private static readonly Regex ASSET_CODE_DIGITS = new Regex("^AST-\\d+$");
 
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
@@ -21,10 +25,9 @@ namespace AssetManager.Application
         private readonly IAssetRepository _repository;
         private readonly string _changedBy;
 
-        // DI calls this from the AssetService registration in Program.Main.
         public AssetService(IAssetRepository repository, string changedBy)
         {
-            _repository = repository;
+            _repository = repository; // DI, So we can depend on abstration rather then concrete class
             _changedBy = string.IsNullOrWhiteSpace(changedBy) ? "demo.user" : changedBy.Trim();
         }
 
@@ -35,8 +38,8 @@ namespace AssetManager.Application
                 page = 1;
             }
 
-            // Page size stays between 10 and 15. Filters are applied in SQL.
-            if (pageSize < 10 || pageSize > 15)
+            // The page offers 10 or 15. Anything else stays on the default of 10.
+            if (pageSize != 10 && pageSize != 15)
             {
                 pageSize = 10;
             }
@@ -51,7 +54,7 @@ namespace AssetManager.Application
                 Search = Clean(search)
             };
 
-            AssetPage result = await _repository.GetPageAsync(criteria);
+            AssetPage result = await _repository.GetPageAsync(criteria); // HERE_LUIS
             List<AssetDto> items = new List<AssetDto>();
 
             if (result != null && result.Items != null)
@@ -66,7 +69,7 @@ namespace AssetManager.Application
             int totalPages = 0;
             if (totalCount > 0)
             {
-                totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+                totalPages = (int)Math.Ceiling(totalCount / (double)pageSize); 
             }
 
             return new PagedAssetsResponse
@@ -240,10 +243,13 @@ namespace AssetManager.Application
             {
                 AddError(errors, "assetCode", "Asset code is required.");
             }
-            // Code must be AST- and four digits. InActive is an allowed status.
-            else if (!AssetCodePattern.IsMatch(assetCode))
+            else if (assetCode.Length > 8)
             {
-                AddError(errors, "assetCode", "Asset code must look like AST-1001.");
+                AddError(errors, "assetCode", "Asset code must be 8 characters or fewer.");
+            }
+            else if (!IsAllowedAssetCode(assetCode))
+            {
+                AddError(errors, "assetCode", AssetCodeMessage());
             }
 
             string name = request.Name == null ? string.Empty : request.Name.Trim();
@@ -271,7 +277,45 @@ namespace AssetManager.Application
                 AddError(errors, "status", "Select a valid status.");
             }
 
+            // Uncomment with AssetStatus, and skip the Statuses check above.
+            // if (!IsAllowedStatus(request.Status))
+            // {
+            //     AddError(errors, "status", "Select a valid status.");
+            // }
+
             return ToArrayMap(errors);
+        }
+
+        // private static bool IsAllowedStatus(string value)
+        // {
+        //     if (string.IsNullOrWhiteSpace(value))
+        //     {
+        //         return false;
+        //     }
+        //
+        //     string candidate = value.Trim();
+        //     AssetStatus status;
+        //     return Enum.TryParse(candidate, false, out status) && status.ToString() == candidate;
+        // }
+
+        private static bool IsAllowedAssetCode(string assetCode)
+        {
+            if (FORCE_4_DIGITS)
+            {
+                return ASSET_CODE_EXACT.IsMatch(assetCode);
+            }
+
+            return ASSET_CODE_DIGITS.IsMatch(assetCode);
+        }
+
+        private static string AssetCodeMessage()
+        {
+            if (FORCE_4_DIGITS)
+            {
+                return "Asset code must look like AST-1001.";
+            }
+
+            return "Asset code must start with AST- followed by digits.";
         }
 
         private static void AddError(Dictionary<string, List<string>> errors, string key, string message)
