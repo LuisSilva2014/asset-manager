@@ -6,6 +6,9 @@
     // False: AST- plus digits. True: AST- and exactly four digits, as in AST-1001.
     assetsApp.FORCE_4_DIGITS = false;
 
+    // False: search after a short pause on each change. True: search only on Enter.
+    assetsApp.WAIT_FOR_PRESS_ENTER = false;
+
     assetsApp.formatWhen = function (value) {
         if (!value) {
             return "";

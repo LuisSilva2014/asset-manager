@@ -15,6 +15,24 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AssetManager.Api", "backend
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AssetManager.Tests", "backend\AssetManager.Tests\AssetManager.Tests.csproj", "{B66842F3-47B5-45C1-AEF5-95D4B85EA83C}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "frontend", "frontend", "{8C2A1F40-6B7E-4D19-9A55-1F0E6C3A9B21}"
+	ProjectSection(SolutionItems) = preProject
+		frontend\index.html = frontend\index.html
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "css", "css", "{3E7B9C14-2A58-4F06-B8D1-7C4A0E5F6D32}"
+	ProjectSection(SolutionItems) = preProject
+		frontend\css\site.css = frontend\css\site.css
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D91F4A27-5C83-4E6B-A0F8-2B7D1C9E4A53}"
+	ProjectSection(SolutionItems) = preProject
+		frontend\js\assetsApp.js = frontend\js\assetsApp.js
+		frontend\js\assetsApp.api.js = frontend\js\assetsApp.api.js
+		frontend\js\assetsApp.form.js = frontend\js\assetsApp.form.js
+		frontend\js\assetsApp.list.js = frontend\js\assetsApp.list.js
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -95,5 +113,7 @@ Global
 		{C40DE90D-EA84-467D-92E3-E51140EE156F} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{A999DD3E-B728-4D02-BA59-AD9682B3C4C4} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{B66842F3-47B5-45C1-AEF5-95D4B85EA83C} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{3E7B9C14-2A58-4F06-B8D1-7C4A0E5F6D32} = {8C2A1F40-6B7E-4D19-9A55-1F0E6C3A9B21}
+		{D91F4A27-5C83-4E6B-A0F8-2B7D1C9E4A53} = {8C2A1F40-6B7E-4D19-9A55-1F0E6C3A9B21}
 	EndGlobalSection
 EndGlobal

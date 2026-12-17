@@ -2,6 +2,22 @@
 
 A small asset register with filtering, paging, add/edit, and a change history.
 
+## Request path
+
+The page is a single-page app. It calls the web API on the same host. **AssetManager.Api** serves the page and the `/assets` routes.
+
+```mermaid
+flowchart LR
+    page["index.html"] --> api["assetsApp.api"]
+    api --> controller["AssetsController"]
+    controller --> service["AssetService"]
+    service --> repo["AssetRepository"]
+    repo --> db["SQL Server"]
+    db --> page
+```
+
+The request goes page, `assetsApp.api`, `AssetsController`, `AssetService`, `AssetRepository`, SQL Server. JSON comes back to the script that draws the table.
+
 ## Prerequisites
 
 - Windows 11

@@ -12,6 +12,7 @@ namespace AssetManager.Application
     {
         // False: AST- plus digits. True: AST- and exactly four digits, as in AST-1001.
         private static readonly bool FORCE_4_DIGITS = false;
+        private static readonly string DEMO_USER = "demo.user" ;
 
         private static readonly Regex ASSET_CODE_EXACT = new Regex("^AST-\\d{4}$");
         private static readonly Regex ASSET_CODE_DIGITS = new Regex("^AST-\\d+$");
@@ -28,7 +29,7 @@ namespace AssetManager.Application
         public AssetService(IAssetRepository repository, string changedBy)
         {
             _repository = repository; // DI, So we can depend on abstration rather then concrete class
-            _changedBy = string.IsNullOrWhiteSpace(changedBy) ? "demo.user" : changedBy.Trim();
+            _changedBy = string.IsNullOrWhiteSpace(changedBy) ? DEMO_USER : changedBy.Trim();
         }
 
         public async Task<PagedAssetsResponse> GetPageAsync(int page, int pageSize, string category, string location, string status, string search)

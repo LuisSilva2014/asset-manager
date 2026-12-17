@@ -19,7 +19,12 @@
             document.getElementById("categoryFilter").addEventListener("change", list.onFilterChange);
             document.getElementById("locationFilter").addEventListener("change", list.onFilterChange);
             document.getElementById("statusFilter").addEventListener("change", list.onFilterChange);
-            document.getElementById("searchInput").addEventListener("input", list.onSearchInput);
+            var searchInput = document.getElementById("searchInput");
+            searchInput.addEventListener("input", list.onSearchInput);
+            searchInput.addEventListener("keydown", list.onSearchKeyDown);
+            if (assetsApp.WAIT_FOR_PRESS_ENTER) {
+                searchInput.placeholder = "Name or asset code, then Enter";
+            }
             document.getElementById("pageSize").addEventListener("change", list.onPageSizeChange);
             document.getElementById("prevPage").addEventListener("click", list.onPrevious);
             document.getElementById("nextPage").addEventListener("click", list.onNext);
@@ -38,12 +43,30 @@
         };
 
         list.onSearchInput = function () {
+            if (assetsApp.WAIT_FOR_PRESS_ENTER) {
+                return;
+            }
+
             window.clearTimeout(list.searchTimer);
             list.searchTimer = window.setTimeout(function () {
-                list.state.search = document.getElementById("searchInput").value.trim();
-                list.state.page = 1;
-                list.load();
+                list.applySearch();
             }, 300);
+        };
+
+        list.onSearchKeyDown = function (event) {
+            if (!assetsApp.WAIT_FOR_PRESS_ENTER || event.key !== "Enter") {
+                return;
+            }
+
+            event.preventDefault();
+            window.clearTimeout(list.searchTimer);
+            list.applySearch();
+        };
+
+        list.applySearch = function () {
+            list.state.search = document.getElementById("searchInput").value.trim();
+            list.state.page = 1;
+            list.load();
         };
 
         list.onPageSizeChange = function () {
